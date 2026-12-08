@@ -1,6 +1,12 @@
+import { motion, useReducedMotion } from "framer-motion";
+
 import heroImage from "@/assets/Hero.png";
+import { fadeUp, imageReveal } from "@/lib/motion";
 
 export function Hero() {
+  const reduceMotion = useReducedMotion();
+  const initial = reduceMotion ? false : "hidden";
+
   return (
     <section
       className="overflow-hidden bg-navy text-white"
@@ -10,26 +16,36 @@ export function Hero() {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:items-stretch lg:gap-14">
           <div className="flex flex-col justify-between gap-10 lg:py-8">
             <div>
-              <h1
+              <motion.h1
                 id="hero-heading"
-                className="hero-rise font-heading text-[clamp(2.75rem,6vw,4.75rem)] font-semibold leading-[0.95] tracking-[-0.05em]"
+                custom={0}
+                variants={fadeUp}
+                initial={initial}
+                animate="visible"
+                className="font-heading text-[clamp(2.75rem,6vw,4.75rem)] font-semibold leading-[0.95] tracking-[-0.05em]"
               >
                 Your Journey,
                 <br />
                 Simplified.
-              </h1>
-              <p
-                className="hero-rise mt-6 max-w-lg text-lg leading-8 text-white/70 md:text-xl"
-                style={{ animationDelay: "120ms" }}
+              </motion.h1>
+              <motion.p
+                custom={0.08}
+                variants={fadeUp}
+                initial={initial}
+                animate="visible"
+                className="mt-6 max-w-lg text-lg leading-8 text-white/70 md:text-xl"
               >
                 Find trains, explore routes, and book your next journey with
                 ease.
-              </p>
+              </motion.p>
             </div>
 
-            <div
-              className="hero-rise flex items-center gap-4 border-t border-white/15 pt-6"
-              style={{ animationDelay: "220ms" }}
+            <motion.div
+              custom={0.16}
+              variants={fadeUp}
+              initial={initial}
+              animate="visible"
+              className="flex items-center gap-4 border-t border-white/15 pt-6"
             >
               <span
                 aria-hidden="true"
@@ -40,12 +56,15 @@ export function Hero() {
               <p className="max-w-xs text-sm leading-6 text-white/70">
                 Departure times in Bangladesh time. Fares in BDT.
               </p>
-            </div>
+            </motion.div>
           </div>
 
-          <div
-            className="hero-image relative min-h-[300px] overflow-hidden border border-white/15 bg-navy md:min-h-[420px] lg:min-h-[520px]"
-            style={{ animationDelay: "160ms" }}
+          <motion.div
+            custom={0.12}
+            variants={imageReveal}
+            initial={initial}
+            animate="visible"
+            className="relative min-h-[300px] overflow-hidden border border-white/15 bg-navy md:min-h-[420px] lg:min-h-[520px]"
           >
             <img
               src={heroImage}
@@ -70,7 +89,7 @@ export function Hero() {
                 <p className="text-xs text-white/70">Dhaka to Chattogram</p>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

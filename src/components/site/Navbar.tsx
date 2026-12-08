@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import { Menu, TrainFront, X } from "lucide-react";
+
+import { navbarReveal } from "@/lib/motion";
 
 const links = [
   { to: "/#search", label: "Find trains" },
@@ -15,6 +18,7 @@ const signInClasses =
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (!menuOpen) {
@@ -37,7 +41,12 @@ export function Navbar() {
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-0.5 bg-lime/70"
       />
-      <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between gap-6 px-5 md:px-8">
+      <motion.div
+        variants={navbarReveal}
+        initial={reduceMotion ? false : "hidden"}
+        animate="visible"
+        className="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between gap-6 px-5 md:px-8"
+      >
         <Link
           to="/"
           className="flex min-w-0 items-center gap-3 rounded-[2px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime"
@@ -88,7 +97,7 @@ export function Navbar() {
             )}
           </button>
         </div>
-      </div>
+      </motion.div>
 
       <nav
         id="mobile-navigation"
