@@ -14,6 +14,7 @@ import { NotFoundPage } from "@/pages/NotFoundPage";
 import { SignInPage } from "@/pages/SignInPage";
 import { SignUpPage } from "@/pages/SignUpPage";
 import { BookingPage } from "@/pages/BookingPage";
+import { SearchResultsPage } from "@/pages/SearchResultsPage";
 import { USER_ROLES } from "@/types/api";
 
 export const router = createBrowserRouter([
@@ -24,6 +25,7 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: "sign-in", element: <SignInPage /> },
       { path: "sign-up", element: <SignUpPage /> },
+      { path: "search", element: <SearchResultsPage /> },
       {
         path: "booking",
         element: (

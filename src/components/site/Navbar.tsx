@@ -8,7 +8,7 @@ import { authClient } from "@/lib/auth-client";
 import { navbarReveal } from "@/lib/motion";
 
 const links = [
-  { to: "/booking", label: "Find trains" },
+  { to: "/search", label: "Find trains" },
   { to: "/#route-preview", label: "Your route" },
 ];
 

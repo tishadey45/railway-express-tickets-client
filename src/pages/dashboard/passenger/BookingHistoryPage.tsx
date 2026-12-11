@@ -24,7 +24,7 @@ export function BookingHistoryPage() {
     queryKey: ["myBookings"],
     queryFn: getMyBookings,
   });
-  const trainsQuery = useQuery({ queryKey: ["trains"], queryFn: getTrains });
+  const trainsQuery = useQuery({ queryKey: ["trains"], queryFn: () => getTrains() });
 
   const trainsById = new Map<string, Train>(
     (trainsQuery.data ?? []).map((train) => [train._id, train]),

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
 import { Minus, Plus, TrainFront } from "lucide-react";
 
 import { getApiErrorMessage } from "@/api/client";
@@ -15,9 +16,12 @@ const MIN_QTY = 1;
 const MAX_QTY = 100;
 
 export function BookingPage() {
-  const trainsQuery = useQuery({ queryKey: ["trains"], queryFn: getTrains });
+  const trainsQuery = useQuery({ queryKey: ["trains"], queryFn: () => getTrains() });
+  const [searchParams] = useSearchParams();
 
-  const [trainId, setTrainId] = useState("");
+  const [trainId, setTrainId] = useState(
+    () => searchParams.get("trainId") ?? "",
+  );
   const [quantity, setQuantity] = useState(1);
   const [names, setNames] = useState<string[]>([""]);
   const [submitting, setSubmitting] = useState(false);

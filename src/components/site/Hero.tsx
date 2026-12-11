@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 
 import heroImage from "@/assets/Hero.png";
+import { TrainSearchForm } from "@/components/site/TrainSearchForm";
 import { fadeUp, imageReveal } from "@/lib/motion";
 
 export function Hero() {
@@ -91,6 +92,8 @@ export function Hero() {
             </div>
           </motion.div>
         </div>
+
+        <TrainSearchForm className="mt-10 md:mt-14" />
       </div>
     </section>
   );
