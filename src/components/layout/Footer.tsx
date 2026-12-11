@@ -6,7 +6,7 @@ import { footerReveal } from "@/lib/motion";
 
 const footerLinks = [
   { to: "/", label: "Home" },
-  { to: "/#search", label: "Find trains" },
+  { to: "/booking", label: "Find trains" },
   { to: "/#route-preview", label: "Your route" },
 ];
 

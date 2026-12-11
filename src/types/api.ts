@@ -32,3 +32,47 @@ export interface ApiError {
   message: string;
   requestId: string;
 }
+
+export interface Money {
+  amountMinor: number;
+  currency: "BDT";
+}
+
+/** Public train shape returned by `GET /api/v1/train`. */
+export interface Train {
+  _id: string;
+  name: string;
+  number: string;
+  origin: string;
+  destination: string;
+  departureTime: string;
+  arrivalTime: string;
+  timezone: string;
+  fare: Money;
+  capacity: number;
+  confirmedCount: number;
+}
+
+export interface BookingTicket {
+  passengerName: string;
+}
+
+export type BookingStatus = "PENDING_PAYMENT" | "CONFIRMED" | "PAID_UNCONFIRMED";
+
+/** Booking shape returned by the booking APIs. */
+export interface Booking {
+  _id: string;
+  userId: string;
+  trainId: string;
+  providerTransactionId: string;
+  status: BookingStatus;
+  quantity: number;
+  tickets: BookingTicket[];
+  totalPaid: Money | null;
+  bookingReference: string | null;
+  paymentSucceededAt: string | null;
+  confirmedAt: string | null;
+  refundNotice: { code: string; shownAt: string } | null;
+  createdAt: string;
+  updatedAt: string;
+}

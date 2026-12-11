@@ -8,7 +8,7 @@ import { authClient } from "@/lib/auth-client";
 import { navbarReveal } from "@/lib/motion";
 
 const links = [
-  { to: "/#search", label: "Find trains" },
+  { to: "/booking", label: "Find trains" },
   { to: "/#route-preview", label: "Your route" },
 ];
 
@@ -110,6 +110,9 @@ export function Navbar() {
 
           {isPending ? null : user ? (
             <div className="flex items-center gap-4 border-l border-white/15 pl-6">
+              <Link to="/dashboard" className={actionLinkClasses}>
+                Dashboard
+              </Link>
               <span className="hidden max-w-36 truncate text-sm font-medium text-white/90 lg:block">
                 {user.name}
               </span>
@@ -176,6 +179,13 @@ export function Navbar() {
               {user.name}
             </p>
             <p className="truncate text-xs text-white/60">{user.email}</p>
+            <Link
+              to="/dashboard"
+              onClick={() => setMenuOpen(false)}
+              className="mt-3 block rounded-md border border-white/10 px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:border-white/40 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
+            >
+              Dashboard
+            </Link>
             <button
               type="button"
               onClick={handleSignOut}

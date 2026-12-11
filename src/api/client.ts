@@ -7,6 +7,8 @@ import type { ApiError } from "@/types/api";
 // so requests use the relative base URL.
 export const apiClient = axios.create({
   baseURL: env.apiBaseUrl,
+  // Send the Better Auth session cookie with API requests.
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",
