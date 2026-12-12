@@ -1,9 +1,29 @@
 import { apiClient } from "@/api/client";
-import type { Train } from "@/types/api";
+import type { Money, Train } from "@/types/api";
 
 export interface TrainFilters {
   origin?: string;
   destination?: string;
+}
+
+/**
+ * Create payload. Capacity, confirmedCount, timezone and createdBy are all
+ * server-owned and deliberately omitted — sending them is rejected.
+ */
+export interface CreateTrainInput {
+  name: string;
+  number: string;
+  origin: string;
+  destination: string;
+  departureTime: string;
+  arrivalTime: string;
+  fare: Money;
+}
+
+/** Creates a train (ADMIN/OPERATOR only). Returns the saved train. */
+export async function createTrain(input: CreateTrainInput): Promise<Train> {
+  const response = await apiClient.post<{ data: Train }>("/train", input);
+  return response.data.data;
 }
 
 export async function getTrains(filters?: TrainFilters): Promise<Train[]> {

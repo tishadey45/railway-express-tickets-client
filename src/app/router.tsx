@@ -5,6 +5,8 @@ import { Layout } from "@/components/layout/Layout";
 import { AdminOverviewPage } from "@/pages/dashboard/admin/AdminOverviewPage";
 import { DashboardHome } from "@/pages/dashboard/DashboardHome";
 import { DashboardLayout } from "@/pages/dashboard/DashboardLayout";
+import { DashboardPlaceholderPage } from "@/pages/dashboard/DashboardPlaceholderPage";
+import { TrainCreatePage } from "@/pages/dashboard/TrainCreatePage";
 import { OperatorOverviewPage } from "@/pages/dashboard/operator/OperatorOverviewPage";
 import { PassengerOverviewPage } from "@/pages/dashboard/passenger/PassengerOverviewPage";
 import { BookingHistoryPage } from "@/pages/dashboard/passenger/BookingHistoryPage";
@@ -83,6 +85,38 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole allow={["PASSENGER"]}>
             <BookingDetailsPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "bookings",
+        element: (
+          <RequireRole allow={["OPERATOR", "ADMIN"]}>
+            <DashboardPlaceholderPage
+              kicker="Operations"
+              title="Bookings"
+              description="Review and manage passenger bookings across the network."
+            />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "trains",
+        element: (
+          <RequireRole allow={["OPERATOR", "ADMIN"]}>
+            <TrainCreatePage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "users",
+        element: (
+          <RequireRole allow={["ADMIN"]}>
+            <DashboardPlaceholderPage
+              kicker="Administration"
+              title="Users & roles"
+              description="Review accounts and manage access across the platform."
+            />
           </RequireRole>
         ),
       },

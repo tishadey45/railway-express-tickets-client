@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { LayoutDashboard, LogOut, Ticket, TrainFront, X } from "lucide-react";
+import { LayoutDashboard, LogOut, Ticket, TrainFront, Users, X } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { UserAvatar } from "@/components/dashboard/UserAvatar";
@@ -9,8 +9,8 @@ import { cn } from "@/lib/cn";
 import { getSessionRole, ROLE_LABELS } from "@/lib/roles";
 import type { UserRole } from "@/types/api";
 
-// Each link lists the roles that may see it. Only implemented destinations are
-// listed here (add Bookings/Trains/Users in later stages when they exist).
+// Each link lists the roles that may see it. Every destination here has a
+// route in the dashboard router, even when its page is still a placeholder.
 const sections: {
   label: string;
   items: {
@@ -41,11 +41,44 @@ const sections: {
         icon: LayoutDashboard,
         roles: ["PASSENGER"],
       },
+    ],
+  },
+  {
+    label: "Travel",
+    items: [
       {
         to: "/dashboard/passenger/bookings",
         label: "My Bookings",
         icon: Ticket,
         roles: ["PASSENGER"],
+      },
+    ],
+  },
+  {
+    label: "Operations",
+    items: [
+      {
+        to: "/dashboard/bookings",
+        label: "Bookings",
+        icon: Ticket,
+        roles: ["OPERATOR", "ADMIN"],
+      },
+      {
+        to: "/dashboard/trains",
+        label: "Trains",
+        icon: TrainFront,
+        roles: ["OPERATOR", "ADMIN"],
+      },
+    ],
+  },
+  {
+    label: "Administration",
+    items: [
+      {
+        to: "/dashboard/users",
+        label: "Users & roles",
+        icon: Users,
+        roles: ["ADMIN"],
       },
     ],
   },
@@ -121,9 +154,10 @@ export function DashboardSidebar({
       id="dashboard-sidebar"
       aria-label="Dashboard"
       className={cn(
-        "fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-white/10 bg-navy text-white transition-transform duration-200",
-        "lg:translate-x-0",
-        open ? "translate-x-0" : "-translate-x-full",
+        "fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-white/10 bg-navy text-white transition-[transform,visibility] duration-200",
+        open
+          ? "visible translate-x-0"
+          : "-translate-x-full invisible lg:visible lg:translate-x-0",
       )}
     >
       {/* Brand block */}
