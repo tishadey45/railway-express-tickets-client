@@ -136,7 +136,7 @@ export function SignUpPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-md border border-blue bg-blue px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full px-4 py-3 text-sm font-semibold text-white transition-colors border rounded-md border-blue bg-blue hover:bg-blue/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? "Creating account..." : "Create account"}
         </button>
@@ -146,10 +146,13 @@ export function SignUpPage() {
         type="button"
         onClick={handleGoogleSignIn}
         disabled={googleLoading}
-        className="mt-3 w-full rounded-md border border-navy/20 bg-white px-4 py-3 text-sm font-semibold text-navy shadow-sm transition-colors hover:bg-cloud focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full px-4 py-3 mt-3 text-sm font-semibold transition-colors bg-white border rounded-md shadow-sm border-navy/20 text-navy hover:bg-cloud focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue disabled:cursor-not-allowed disabled:opacity-60"
       >
         {googleLoading ? "Redirecting..." : "Continue with Google"}
       </button>
     </AuthCard>
   );
 }
+
+
+
