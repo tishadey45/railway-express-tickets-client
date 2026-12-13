@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 import {
   AlertCircle,
   Eye,
-  Info,
   Pencil,
   Plus,
   RefreshCw,
@@ -10,6 +12,11 @@ import {
   TrainFront,
 } from "lucide-react";
 
+import { getApiErrorMessage } from "@/api/client";
+import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
+import { TrainEditModal } from "@/components/dashboard/TrainEditModal";
+import { TrainViewModal } from "@/components/dashboard/TrainViewModal";
+import { deleteTrain } from "@/features/trains/api";
 import { cn } from "@/lib/cn";
 import { formatBdt } from "@/lib/format";
 import type { Train } from "@/types/api";
@@ -23,11 +30,12 @@ interface TrainListProps {
 }
 
 const ACTION_BUTTON =
-  "inline-flex h-8 items-center gap-1.5 rounded-md border border-navy/20 bg-white px-2.5 text-xs font-medium text-navy/70 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex h-8 items-center gap-1.5 rounded-md border border-navy/20 bg-white px-2.5 text-xs font-medium text-navy/80 transition-colors hover:bg-cloud focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue";
 
 /**
- * Presentational train table for the staff dashboard. Data loading lives in
- * `TrainListPage`; this component only renders state and fires `onRefresh`.
+ * Presentational train table plus View/Edit/Delete dialogs. Data loading lives
+ * in `TrainListPage`; this component only renders state, fires `onRefresh`, and
+ * runs the delete mutation.
  */
 export function TrainList({
   trains,
@@ -36,7 +44,33 @@ export function TrainList({
   error,
   onRefresh,
 }: TrainListProps) {
+  const queryClient = useQueryClient();
   const busy = isLoading || isRefetching;
+
+  const [viewing, setViewing] = useState<Train | null>(null);
+  const [editing, setEditing] = useState<Train | null>(null);
+  const [deleting, setDeleting] = useState<Train | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  async function handleDelete() {
+    if (!deleting) return;
+    setIsDeleting(true);
+    try {
+      await deleteTrain(deleting._id);
+      toast.success("Train deleted.");
+      await queryClient.invalidateQueries({ queryKey: ["trains"] });
+      setDeleting(null);
+    } catch (err) {
+      toast.error(
+        getApiErrorMessage(
+          err,
+          "The train could not be deleted. Please try again.",
+        ),
+      );
+    } finally {
+      setIsDeleting(false);
+    }
+  }
 
   return (
     <div className="mt-8">
@@ -163,8 +197,7 @@ export function TrainList({
                       <div className="flex items-center justify-end gap-2">
                         <button
                           type="button"
-                          disabled
-                          title="Coming soon"
+                          onClick={() => setViewing(train)}
                           aria-label={`View ${train.name}`}
                           className={ACTION_BUTTON}
                         >
@@ -173,8 +206,7 @@ export function TrainList({
                         </button>
                         <button
                           type="button"
-                          disabled
-                          title="Coming soon"
+                          onClick={() => setEditing(train)}
                           aria-label={`Update ${train.name}`}
                           className={ACTION_BUTTON}
                         >
@@ -183,12 +215,11 @@ export function TrainList({
                         </button>
                         <button
                           type="button"
-                          disabled
-                          title="Coming soon"
+                          onClick={() => setDeleting(train)}
                           aria-label={`Delete ${train.name}`}
                           className={cn(
                             ACTION_BUTTON,
-                            "border-red-200 text-red-700",
+                            "border-red-200 text-red-700 hover:bg-red-50",
                           )}
                         >
                           <Trash2 className="size-4" aria-hidden="true" />
@@ -204,16 +235,38 @@ export function TrainList({
         </div>
       )}
 
-      <div className="mt-6 flex items-start gap-3 rounded-md border border-navy/15 bg-cream/60 p-4 text-sm text-navy/80">
-        <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        <div>
-          <p className="font-semibold">Actions are placeholders.</p>
-          <p className="mt-1 text-navy/70">
-            View, update, and delete are not connected yet. They will be enabled
-            when train management is built.
-          </p>
-        </div>
-      </div>
+      {viewing ? (
+        <TrainViewModal
+          train={viewing}
+          onClose={() => setViewing(null)}
+          onEdit={() => {
+            setEditing(viewing);
+            setViewing(null);
+          }}
+        />
+      ) : null}
+
+      {editing ? (
+        <TrainEditModal train={editing} onClose={() => setEditing(null)} />
+      ) : null}
+
+      {deleting ? (
+        <ConfirmDialog
+          title="Delete train"
+          message={
+            <>
+              Are you sure you want to delete{" "}
+              <span className="font-semibold text-navy">{deleting.name}</span>?
+              This action cannot be undone.
+            </>
+          }
+          confirmLabel="Delete train"
+          pendingLabel="Deleting..."
+          pending={isDeleting}
+          onConfirm={handleDelete}
+          onCancel={() => setDeleting(null)}
+        />
+      ) : null}
     </div>
   );
 }

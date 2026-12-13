@@ -11,91 +11,35 @@ import {
 } from "lucide-react";
 
 import { getApiErrorMessage } from "@/api/client";
-import { FormField } from "@/components/ui/FormField";
+import { TrainFormFields } from "@/components/dashboard/TrainFormFields";
 import { createTrain } from "@/features/trains/api";
-
-const MAX_NAME = 80;
-const MAX_NUMBER = 40;
-const MAX_STATION = 80;
-
-interface Draft {
-  name: string;
-  number: string;
-  origin: string;
-  destination: string;
-  departureTime: string;
-  arrivalTime: string;
-  fare: string;
-}
-
-type FieldErrors = Partial<Record<keyof Draft, string>>;
-
-const EMPTY_DRAFT: Draft = {
-  name: "",
-  number: "",
-  origin: "",
-  destination: "",
-  departureTime: "",
-  arrivalTime: "",
-  fare: "",
-};
-
-function validate(draft: Draft): FieldErrors {
-  const errors: FieldErrors = {};
-
-  if (!draft.name.trim()) errors.name = "Enter the train name.";
-  if (!draft.number.trim()) errors.number = "Enter the train number.";
-  if (!draft.origin.trim()) errors.origin = "Enter the origin station.";
-  if (!draft.destination.trim()) errors.destination = "Enter the destination station.";
-
-  if (
-    !errors.origin &&
-    !errors.destination &&
-    draft.origin.trim().toLowerCase() === draft.destination.trim().toLowerCase()
-  ) {
-    errors.destination = "Destination must be different from the origin.";
-  }
-
-  if (!draft.departureTime) errors.departureTime = "Choose the departure time.";
-  if (!draft.arrivalTime) errors.arrivalTime = "Choose the arrival time.";
-  if (
-    !errors.departureTime &&
-    !errors.arrivalTime &&
-    draft.departureTime === draft.arrivalTime
-  ) {
-    errors.arrivalTime = "Arrival time must differ from the departure time.";
-  }
-
-  const fare = Number(draft.fare);
-  if (!draft.fare.trim()) {
-    errors.fare = "Enter the fare in BDT.";
-  } else if (!Number.isFinite(fare) || fare <= 0) {
-    errors.fare = "Enter a fare greater than 0.";
-  } else if (!Number.isSafeInteger(Math.round(fare * 100))) {
-    errors.fare = "Enter a smaller fare amount.";
-  }
-
-  return errors;
-}
+import {
+  EMPTY_TRAIN_DRAFT,
+  draftToPayload,
+  validateTrainDraft,
+  type TrainDraft,
+  type TrainFieldErrors,
+} from "@/features/trains/form";
 
 /**
  * Staff-only train creation form. Talks to `POST /api/v1/train` through the
  * shared Axios client (session cookie included) and refreshes the train
- * queries once a train is saved.
+ * queries once a train is saved. Fields/validation are shared with
+ * `TrainEditModal`.
  */
 export function TrainForm() {
   const queryClient = useQueryClient();
   const formRef = useRef<HTMLFormElement>(null);
 
-  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
-  const [errors, setErrors] = useState<FieldErrors>({});
+  const [draft, setDraft] = useState<TrainDraft>(EMPTY_TRAIN_DRAFT);
+  const [errors, setErrors] = useState<TrainFieldErrors>({});
   const [pending, setPending] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<{ draft: Draft; amountMinor: number } | null>(
+  const [saved, setSaved] = useState<{ draft: TrainDraft; amountMinor: number } | null>(
     null,
   );
 
-  function update<K extends keyof Draft>(key: K, value: Draft[K]) {
+  function update(key: keyof TrainDraft, value: string) {
     setDraft((previous) => ({ ...previous, [key]: value }));
     setSaved(null);
     setSaveError(null);
@@ -108,7 +52,7 @@ export function TrainForm() {
   }
 
   function handleClear() {
-    setDraft(EMPTY_DRAFT);
+    setDraft(EMPTY_TRAIN_DRAFT);
     setErrors({});
     setSaveError(null);
     setSaved(null);
@@ -118,11 +62,11 @@ export function TrainForm() {
     event.preventDefault();
     if (pending) return;
 
-    const nextErrors = validate(draft);
+    const nextErrors = validateTrainDraft(draft);
     setErrors(nextErrors);
     setSaveError(null);
 
-    const firstInvalid = (Object.keys(nextErrors) as (keyof Draft)[])[0];
+    const firstInvalid = (Object.keys(nextErrors) as (keyof TrainDraft)[])[0];
     if (firstInvalid) {
       setSaved(null);
       formRef.current
@@ -131,16 +75,8 @@ export function TrainForm() {
       return;
     }
 
-    const amountMinor = Math.round(Number(draft.fare) * 100);
-    const payload = {
-      name: draft.name.trim(),
-      number: draft.number.trim(),
-      origin: draft.origin.trim(),
-      destination: draft.destination.trim(),
-      departureTime: draft.departureTime,
-      arrivalTime: draft.arrivalTime,
-      fare: { amountMinor, currency: "BDT" as const },
-    };
+    const payload = draftToPayload(draft);
+    const amountMinor = payload.fare.amountMinor;
 
     setPending(true);
     try {
@@ -157,7 +93,7 @@ export function TrainForm() {
         },
         amountMinor,
       });
-      setDraft(EMPTY_DRAFT);
+      setDraft(EMPTY_TRAIN_DRAFT);
       setErrors({});
       await queryClient.invalidateQueries({ queryKey: ["trains"] });
     } catch (err) {
@@ -187,110 +123,13 @@ export function TrainForm() {
           </p>
         </div>
 
-        <div className="mt-6 grid gap-5 md:grid-cols-2">
-          <FormField
-            id="train-name"
-            name="name"
-            label="Train name"
-            hint="For example, Dhaka Express."
-            error={errors.name}
-            value={draft.name}
-            onChange={(event) => update("name", event.target.value)}
-            placeholder="Dhaka Express"
-            autoComplete="off"
-            maxLength={MAX_NAME}
-            disabled={pending}
-          />
-
-          <FormField
-            id="train-number"
-            name="number"
-            label="Train number"
-            hint="For example, EX-101."
-            error={errors.number}
-            value={draft.number}
-            onChange={(event) => update("number", event.target.value)}
-            placeholder="EX-101"
-            autoComplete="off"
-            maxLength={MAX_NUMBER}
-            disabled={pending}
-          />
-
-          <FormField
-            id="train-origin"
-            name="origin"
-            label="Origin"
-            error={errors.origin}
-            value={draft.origin}
-            onChange={(event) => update("origin", event.target.value)}
-            placeholder="Dhaka"
-            autoComplete="off"
-            maxLength={MAX_STATION}
-            disabled={pending}
-          />
-
-          <FormField
-            id="train-destination"
-            name="destination"
-            label="Destination"
-            error={errors.destination}
-            value={draft.destination}
-            onChange={(event) => update("destination", event.target.value)}
-            placeholder="Chattogram"
-            autoComplete="off"
-            maxLength={MAX_STATION}
-            disabled={pending}
-          />
-
-          <FormField
-            id="train-departure"
-            name="departureTime"
-            type="time"
-            label="Departure time"
-            hint="Bangladesh time (Asia/Dhaka)."
-            error={errors.departureTime}
-            value={draft.departureTime}
-            onChange={(event) => update("departureTime", event.target.value)}
-            disabled={pending}
-          />
-
-          <FormField
-            id="train-arrival"
-            name="arrivalTime"
-            type="time"
-            label="Arrival time"
-            hint="Bangladesh time (Asia/Dhaka)."
-            error={errors.arrivalTime}
-            value={draft.arrivalTime}
-            onChange={(event) => update("arrivalTime", event.target.value)}
-            disabled={pending}
-          />
-
-          <FormField
-            id="train-fare"
-            name="fare"
-            type="number"
-            inputMode="decimal"
-            min="0.01"
-            step="0.01"
-            label="Fare (BDT)"
-            hint="Whole taka or decimals, for example 850 or 850.50."
-            error={errors.fare}
-            value={draft.fare}
-            onChange={(event) => update("fare", event.target.value)}
-            placeholder="850"
-            disabled={pending}
-          />
-
-          <FormField
-            id="train-capacity"
-            name="capacity"
-            label="Capacity"
-            hint="Fixed at 100 by the system. It is not sent with the form and cannot be edited."
-            value="100 seats"
-            disabled
-          />
-        </div>
+        <TrainFormFields
+          draft={draft}
+          errors={errors}
+          onChange={update}
+          disabled={pending}
+          className="mt-6"
+        />
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-navy/10 pt-5">
           <button

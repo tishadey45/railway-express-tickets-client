@@ -26,6 +26,26 @@ export async function createTrain(input: CreateTrainInput): Promise<Train> {
   return response.data.data;
 }
 
+/** Updates a train's editable fields (ADMIN/OPERATOR only). Returns the train. */
+export async function updateTrain(
+  id: string,
+  input: CreateTrainInput,
+): Promise<Train> {
+  const response = await apiClient.patch<{ data: Train }>(
+    `/train/${id}`,
+    input,
+  );
+  return response.data.data;
+}
+
+/** Deletes a train (ADMIN/OPERATOR only). Returns the deleted id. */
+export async function deleteTrain(id: string): Promise<{ id: string }> {
+  const response = await apiClient.delete<{ data: { id: string } }>(
+    `/train/${id}`,
+  );
+  return response.data.data;
+}
+
 export async function getTrains(filters?: TrainFilters): Promise<Train[]> {
   const params: Record<string, string> = {};
   if (filters?.origin) params.origin = filters.origin;
