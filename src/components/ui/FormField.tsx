@@ -41,7 +41,7 @@ export const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
             type={resolvedType}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
-            className="w-full rounded-md border border-navy/15 bg-white px-3.5 py-2.5 text-sm text-navy shadow-sm outline-none transition-colors placeholder:text-navy/40 hover:border-navy/30 focus:border-blue focus:ring-2 focus:ring-blue/30"
+            className="w-full rounded-md border border-navy/15 bg-white px-3.5 py-2.5 text-sm text-navy shadow-sm outline-none transition-colors placeholder:text-navy/40 hover:border-navy/30 focus:border-blue focus:ring-2 focus:ring-blue/30 disabled:cursor-not-allowed disabled:border-navy/10 disabled:bg-cloud disabled:text-navy/70"
             {...rest}
           />
 

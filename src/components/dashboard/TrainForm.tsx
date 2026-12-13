@@ -175,7 +175,7 @@ export function TrainForm() {
         ref={formRef}
         onSubmit={handleSubmit}
         noValidate
-        className="rounded-lg border border-navy/10 bg-white p-6 text-navy shadow-sm"
+        className="rounded-lg border border-navy/10 bg-white p-6 text-navy shadow-sm md:p-8"
       >
         <div>
           <h2 className="font-heading text-lg font-semibold text-navy">
@@ -183,7 +183,7 @@ export function TrainForm() {
           </h2>
           <p className="mt-1 text-sm text-navy/60">
             Enter the route, schedule, and fare. All times are Bangladesh time
-            (Asia/Dhaka). The train is saved with your account as its creator.
+            (Asia/Dhaka).
           </p>
         </div>
 
@@ -288,11 +288,11 @@ export function TrainForm() {
             label="Capacity"
             hint="Fixed at 100 by the system. It is not sent with the form and cannot be edited."
             value="100 seats"
-            readOnly
+            disabled
           />
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-navy/10 pt-5">
           <button
             type="button"
             onClick={handleClear}
@@ -379,7 +379,7 @@ export function TrainForm() {
               to="/dashboard/trains"
               className="inline-flex items-center gap-2 rounded-md border border-navy/25 bg-white px-3 py-2 text-sm font-medium text-navy transition-colors hover:border-navy/45 hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
             >
-              Create another
+              View all trains
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>

@@ -14,9 +14,7 @@ export function TrainCreatePage() {
         description="Create a train with its route, schedule, and fare. Capacity is fixed at 100 and managed by the server."
       />
 
-      <div className="max-w-3xl">
-        <TrainForm />
-      </div>
+      <TrainForm />
     </div>
   );
 }

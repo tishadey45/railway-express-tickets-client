@@ -6,6 +6,7 @@ import { AdminOverviewPage } from "@/pages/dashboard/admin/AdminOverviewPage";
 import { DashboardHome } from "@/pages/dashboard/DashboardHome";
 import { DashboardLayout } from "@/pages/dashboard/DashboardLayout";
 import { DashboardPlaceholderPage } from "@/pages/dashboard/DashboardPlaceholderPage";
+import { TrainListPage } from "@/pages/dashboard/TrainListPage";
 import { TrainCreatePage } from "@/pages/dashboard/TrainCreatePage";
 import { OperatorOverviewPage } from "@/pages/dashboard/operator/OperatorOverviewPage";
 import { PassengerOverviewPage } from "@/pages/dashboard/passenger/PassengerOverviewPage";
@@ -102,6 +103,14 @@ export const router = createBrowserRouter([
       },
       {
         path: "trains",
+        element: (
+          <RequireRole allow={["OPERATOR", "ADMIN"]}>
+            <TrainListPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "trains/new",
         element: (
           <RequireRole allow={["OPERATOR", "ADMIN"]}>
             <TrainCreatePage />
