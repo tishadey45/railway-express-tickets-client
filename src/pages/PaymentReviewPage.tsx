@@ -6,7 +6,7 @@ import { AlertCircle, ArrowLeft, Loader2, Ticket, TrainFront, Users } from "luci
 import { getApiErrorMessage } from "@/api/client";
 import { BookingStatusBadge } from "@/components/booking/BookingStatusBadge";
 import { REFUND_NOTICE_TEXT } from "@/features/booking/status";
-import { getBooking, initPayment } from "@/features/booking/api";
+import { getBooking, initPayment, isPaymentNotConfigured } from "@/features/booking/api";
 import { getTrains } from "@/features/trains/api";
 import { formatBdt, formatDateTime } from "@/lib/format";
 import type { Booking, Train } from "@/types/api";
@@ -76,10 +76,12 @@ export function PaymentReviewPage() {
       window.location.assign(gatewayUrl);
     } catch (err) {
       setPayError(
-        getApiErrorMessage(
-          err,
-          "Could not start the payment. Please try again.",
-        ),
+        isPaymentNotConfigured(err)
+          ? "Online payment isn't available right now. Your booking is saved as Pending payment — you can view it in My Bookings."
+          : getApiErrorMessage(
+              err,
+              "Could not start the payment. Please try again.",
+            ),
       );
     } finally {
       setPaying(false);

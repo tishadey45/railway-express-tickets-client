@@ -37,3 +37,18 @@ export async function getBooking(id: string): Promise<Booking> {
   const response = await apiClient.get<{ data: Booking }>(`/booking/${id}`);
   return response.data.data;
 }
+
+/**
+ * True when the backend reports that the SSLCommerz gateway is not configured.
+ * The booking still exists as PENDING_PAYMENT; callers use this to show a
+ * "payment unavailable" message instead of a hard failure.
+ */
+export function isPaymentNotConfigured(error: unknown): boolean {
+  const code = (
+    error as
+      | { response?: { data?: { error?: { code?: string } } } }
+      | null
+      | undefined
+  )?.response?.data?.error?.code;
+  return code === "PAYMENT_NOT_CONFIGURED";
+}

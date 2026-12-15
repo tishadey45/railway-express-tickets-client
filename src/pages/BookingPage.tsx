@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Minus, Plus, TrainFront } from "lucide-react";
 
 import { getApiErrorMessage } from "@/api/client";
 import { FormField } from "@/components/ui/FormField";
-import { createBooking, initPayment } from "@/features/booking/api";
+import { createBooking, initPayment, isPaymentNotConfigured } from "@/features/booking/api";
 import { getTrains } from "@/features/trains/api";
 import { authClient } from "@/lib/auth-client";
 import { formatBdt } from "@/lib/format";
@@ -157,10 +157,12 @@ export function BookingPage() {
       window.location.assign(gatewayUrl);
     } catch (err) {
       setInitError(
-        getApiErrorMessage(
-          err,
-          "Could not start the payment. Your booking was created — retry payment below.",
-        ),
+        isPaymentNotConfigured(err)
+          ? "Online payment isn't available right now. Your booking is saved as Pending payment — open My Bookings to view it."
+          : getApiErrorMessage(
+              err,
+              "Could not start the payment. Your booking was created — retry payment below.",
+            ),
       );
     } finally {
       setPaying(false);
@@ -322,6 +324,12 @@ export function BookingPage() {
                   ? "Continue to payment"
                   : "Retry payment"}
             </button>
+            <Link
+              to="/dashboard/passenger/bookings"
+              className="inline-flex items-center rounded-md border border-navy/20 bg-white px-4 py-2.5 text-sm font-semibold text-navy transition-colors hover:bg-cloud"
+            >
+              View My Bookings
+            </Link>
             <button
               type="button"
               onClick={clearLocalRetry}
