@@ -17,6 +17,10 @@ import { NotFoundPage } from "@/pages/NotFoundPage";
 import { SignInPage } from "@/pages/SignInPage";
 import { SignUpPage } from "@/pages/SignUpPage";
 import { BookingPage } from "@/pages/BookingPage";
+import { PaymentCancelPage } from "@/pages/PaymentCancelPage";
+import { PaymentFailurePage } from "@/pages/PaymentFailurePage";
+import { PaymentReviewPage } from "@/pages/PaymentReviewPage";
+import { PaymentSuccessPage } from "@/pages/PaymentSuccessPage";
 import { SearchResultsPage } from "@/pages/SearchResultsPage";
 import { USER_ROLES } from "@/types/api";
 
@@ -37,6 +41,10 @@ export const router = createBrowserRouter([
           </RequireRole>
         ),
       },
+      { path: "payment/success", element: <PaymentSuccessPage /> },
+      { path: "payment/failure", element: <PaymentFailurePage /> },
+      { path: "payment/cancel", element: <PaymentCancelPage /> },
+      { path: "payment/:bookingId", element: <PaymentReviewPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

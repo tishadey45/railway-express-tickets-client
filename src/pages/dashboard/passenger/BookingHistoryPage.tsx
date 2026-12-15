@@ -115,12 +115,22 @@ export function BookingHistoryPage() {
                   </p>
                 ) : null}
 
-                <Link
-                  to={`/dashboard/passenger/bookings/${booking._id}`}
-                  className="mt-4 inline-block text-sm font-medium text-blue hover:underline"
-                >
-                  View details
-                </Link>
+                <div className="mt-4 flex flex-wrap items-center gap-4">
+                  <Link
+                    to={`/dashboard/passenger/bookings/${booking._id}`}
+                    className="text-sm font-medium text-blue hover:underline"
+                  >
+                    View details
+                  </Link>
+                  {booking.status === "PENDING_PAYMENT" ? (
+                    <Link
+                      to={`/payment/${booking._id}`}
+                      className="inline-flex h-9 items-center rounded-md border border-blue bg-blue px-4 text-sm font-semibold text-white transition-colors hover:bg-blue/90"
+                    >
+                      Complete payment
+                    </Link>
+                  ) : null}
+                </div>
               </li>
             );
           })}
