@@ -1,7 +1,7 @@
-import { LayoutDashboard, ShieldCheck, TrainFront } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 
 import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader";
-import { OverviewCard } from "@/components/dashboard/OverviewCard";
+import { OverviewStats } from "@/components/dashboard/OverviewStats";
 import { authClient } from "@/lib/auth-client";
 
 export function OperatorOverviewPage() {
@@ -13,24 +13,10 @@ export function OperatorOverviewPage() {
       <DashboardPageHeader
         kicker="Operator dashboard"
         title={`Welcome, ${name}`}
-        description="Operate the railway from one place. Train tools are being filled in one at a time."
+        description="Live read-only figures from trains and bookings across the network."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <OverviewCard
-          to="/dashboard/trains"
-          title="Trains"
-          description="Create and update train schedules and fares."
-          status="Coming soon"
-          icon={<TrainFront className="size-5" aria-hidden="true" />}
-        />
-        <OverviewCard
-          title="Availability"
-          description="Live availability tools will appear here in upcoming stages."
-          status="Coming soon"
-          icon={<LayoutDashboard className="size-5" aria-hidden="true" />}
-        />
-      </div>
+      <OverviewStats />
 
       <div className="flex items-start gap-3 border border-navy/15 bg-cream/60 p-4 text-sm text-navy/80">
         <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />

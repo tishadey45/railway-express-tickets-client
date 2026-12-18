@@ -76,3 +76,40 @@ export interface Booking {
   createdAt: string;
   updatedAt: string;
 }
+
+/** One row of the staff dashboard "top trains" ranking. */
+export interface DashboardTopTrain {
+  trainId: string;
+  name: string | null;
+  number: string | null;
+  origin: string | null;
+  destination: string | null;
+  confirmedBookings: number;
+  confirmedTickets: number;
+}
+
+/** Read-only staff dashboard summary from `GET /api/v1/admin/dashboard/summary`. */
+export interface AdminDashboardSummary {
+  generatedAt: string;
+  trains: {
+    total: number;
+    totalCapacity: number;
+    confirmedTickets: number;
+    soldOut: number;
+    seatUtilizationPercent: number;
+  };
+  bookings: {
+    total: number;
+    byStatus: Record<BookingStatus, number>;
+    confirmedRevenue: {
+      amountMinor: number;
+      currency: "BDT";
+    };
+  };
+  recent: {
+    days: number;
+    bookings: number;
+    confirmedBookings: number;
+  };
+  topTrains: DashboardTopTrain[];
+}
